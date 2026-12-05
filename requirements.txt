@@ -1,4 +1,9 @@
-pandas
-numpy
-seaborn
--e .
+pandas==3.1.2
+numpy==2.5.5
+seaborn==0.13.2
+matplotlib==3.11.2
+scikit-learn==1.9.1
+catboost==1.2.10
+xgboost==3.4.1
+ipykernel==7.4.0
+#-e .
