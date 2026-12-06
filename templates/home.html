@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Predict Math Score | Student Exam Performance Indicator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 fw-bold mb-2">Student Exam Performance Prediction</h1>
+        <p class="text-muted mb-4">Enter student details and scores to estimate the math exam score.</p>
+
+        {% if error %}
+        <div class="alert alert-danger" role="alert">
+          {{ error }}
+        </div>
+        {% endif %}
+
+        {% if results is not none %}
+        <div class="alert alert-success" role="alert">
+          <strong>Predicted math score:</strong> {{ results }}
+        </div>
+        {% endif %}
+
+        <form action="/predictdata" method="post">
+          <div class="mb-3">
+            <label for="gender" class="form-label">Gender</label>
+            <select class="form-select" id="gender" name="gender" required>
+              <option value="" disabled {% if not form_data.get('gender') %}selected{% endif %}>Select gender</option>
+              {% for option in categories['gender'] %}
+              <option value="{{ option }}" {% if form_data.get('gender') == option %}selected{% endif %}>
+                {{ option | title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="race_ethnicity" class="form-label">Race or Ethnicity</label>
+            <select class="form-select" id="race_ethnicity" name="race_ethnicity" required>
+              <option value="" disabled {% if not form_data.get('race_ethnicity') %}selected{% endif %}>Select group</option>
+              {% for option in categories['race_ethnicity'] %}
+              <option value="{{ option }}" {% if form_data.get('race_ethnicity') == option %}selected{% endif %}>
+                {{ option | title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="parental_level_of_education" class="form-label">Parental Level of Education</label>
+            <select class="form-select" id="parental_level_of_education" name="parental_level_of_education" required>
+              <option value="" disabled {% if not form_data.get('parental_level_of_education') %}selected{% endif %}>
+                Select parent education
+              </option>
+              {% for option in categories['parental_level_of_education'] %}
+              <option value="{{ option }}" {% if form_data.get('parental_level_of_education') == option %}selected{% endif %}>
+                {{ option | title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="lunch" class="form-label">Lunch Type</label>
+            <select class="form-select" id="lunch" name="lunch" required>
+              <option value="" disabled {% if not form_data.get('lunch') %}selected{% endif %}>Select lunch type</option>
+              {% for option in categories['lunch'] %}
+              <option value="{{ option }}" {% if form_data.get('lunch') == option %}selected{% endif %}>
+                {{ option | title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="test_preparation_course" class="form-label">Test Preparation Course</label>
+            <select class="form-select" id="test_preparation_course" name="test_preparation_course" required>
+              <option value="" disabled {% if not form_data.get('test_preparation_course') %}selected{% endif %}>
+                Select course status
+              </option>
+              {% for option in categories['test_preparation_course'] %}
+              <option value="{{ option }}" {% if form_data.get('test_preparation_course') == option %}selected{% endif %}>
+                {{ option | title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="reading_score" class="form-label">Reading Score (0 - 100)</label>
+              <input
+                class="form-control"
+                type="number"
+                id="reading_score"
+                name="reading_score"
+                min="0"
+                max="100"
+                step="any"
+                value="{{ form_data.get('reading_score', '') }}"
+                required
+              />
+            </div>
+
+            <div class="col-md-6">
+              <label for="writing_score" class="form-label">Writing Score (0 - 100)</label>
+              <input
+                class="form-control"
+                type="number"
+                id="writing_score"
+                name="writing_score"
+                min="0"
+                max="100"
+                step="any"
+                value="{{ form_data.get('writing_score', '') }}"
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Predict Math Score</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

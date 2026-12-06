@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Student Exam Performance Indicator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-5 text-center">
+        <h1 class="h2 fw-bold mb-3">Student Exam Performance Indicator</h1>
+        <p class="lead text-muted mb-4">
+          Estimate a student's mathematics exam score from demographic background, test preparation,
+          and reading and writing scores. Powered by an end-to-end scikit-learn preprocessing and
+          regression pipeline trained on the Student Performance dataset.
+        </p>
+        <a href="/predictdata" class="btn btn-primary btn-lg px-4">Go to Prediction Form</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
