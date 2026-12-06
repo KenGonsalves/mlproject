@@ -1,6 +1,6 @@
 # Student Exam Performance Indicator
 
-<!-- CI_BADGE_PLACEHOLDER -->
+[![CI](https://github.com/KenGonsalves/mlproject/actions/workflows/ci.yml/badge.svg)](https://github.com/KenGonsalves/mlproject/actions/workflows/ci.yml)
 
 End-to-end machine learning web application and modular training pipeline that predicts a student's mathematics exam score (`math_score`) from demographic background, test preparation status, and reading and writing scores.
 
@@ -159,4 +159,14 @@ Generated files in `artifacts/` (`data.csv`, `train.csv`, `test.csv`, `preproces
 
 ## Docker & Live Demo
 
-<!-- DOCKER_DEMO_PLACEHOLDER -->
+Build and run locally with Docker (artifacts are trained inside the image at build time):
+
+```zsh
+docker build -t student-performance-indicator .
+docker run -p 5000:5000 student-performance-indicator
+```
+
+### Deployment
+
+- **Primary (Render):** Configured via [render.yaml](render.yaml) as a Docker web service with `healthCheckPath: /` and dynamic `$PORT` binding (`gunicorn -w 2 -b 0.0.0.0:${PORT:-5000} app:app`). Free-tier instances spin down after inactivity (cold starts) and use an ephemeral filesystem, which is why model artifacts are baked into the Docker image at build time.
+- **Alternative (Hugging Face Spaces):** Create a Docker Space with front matter `sdk: docker` and `app_port: 7860`, and set Space environment variable `PORT=7860`.

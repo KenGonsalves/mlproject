@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.14"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install --no-deps -e .
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run pytest with coverage
+        run: pytest -q --cov=src --cov=app
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t mlproject-ci .
+
+      - name: Run container and verify health endpoint
+        run: |
+          docker run -d --name mlproject-test -p 5000:5000 mlproject-ci
+          trap 'docker rm -f mlproject-test || true' EXIT
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:5000/ >/dev/null; then
+              echo "Container responded 200 OK"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs mlproject-test
+          exit 1
