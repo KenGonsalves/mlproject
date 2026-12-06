@@ -224,3 +224,25 @@ __marimo__/
 
 # CatBoost training logs
 catboost_info/
+
+# Generated ML artifacts (rebuilt during training / Docker build)
+artifacts/*
+!artifacts/.gitkeep
+
+# Local logs, OS, IDE, and test/lint caches
+logs/
+.DS_Store
+.idea/
+.vscode/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.env
+*.egg-info/
+build/
+dist/
+__pycache__/
+*.pyc
+venv/
+.venv/
