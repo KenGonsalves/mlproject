@@ -21,37 +21,39 @@
         </div>
 
         {% if predictions %}
-        <div class="table-responsive">
-          <table class="table table-sm table-striped table-hover align-middle mb-0">
-            <thead class="table-light">
+        <div class="table-responsive rounded border">
+          <table class="table table-bordered table-striped table-hover align-middle mb-0 text-nowrap">
+            <thead class="table-dark">
               <tr>
-                <th>ID</th>
+                <th class="text-center">ID</th>
                 <th>Timestamp (UTC)</th>
                 <th>Gender</th>
                 <th>Race/Ethnicity</th>
                 <th>Parental Education</th>
                 <th>Lunch</th>
                 <th>Test Prep</th>
-                <th>Reading</th>
-                <th>Writing</th>
-                <th>Raw Pred</th>
-                <th>Predicted Math</th>
+                <th class="text-end">Reading</th>
+                <th class="text-end">Writing</th>
+                <th class="text-end">Raw Pred</th>
+                <th class="text-center">Predicted Math</th>
               </tr>
             </thead>
             <tbody>
               {% for row in predictions %}
               <tr>
-                <td>{{ row['id'] }}</td>
-                <td class="text-nowrap small">{{ row['created_at'][:19].replace('T', ' ') }}</td>
+                <td class="text-center fw-semibold">{{ row['id'] }}</td>
+                <td class="small text-muted">{{ row['created_at'][:19].replace('T', ' ') }}</td>
                 <td>{{ row['gender'] }}</td>
                 <td>{{ row['race_ethnicity'] }}</td>
                 <td>{{ row['parental_level_of_education'] }}</td>
                 <td>{{ row['lunch'] }}</td>
                 <td>{{ row['test_preparation_course'] }}</td>
-                <td>{{ row['reading_score'] }}</td>
-                <td>{{ row['writing_score'] }}</td>
-                <td>{{ "%.2f" | format(row['raw_prediction']) }}</td>
-                <td><strong>{{ "%.1f" | format(row['predicted_math_score']) }}</strong></td>
+                <td class="text-end">{{ "%.1f" | format(row['reading_score']) }}</td>
+                <td class="text-end">{{ "%.1f" | format(row['writing_score']) }}</td>
+                <td class="text-end text-muted">{{ "%.2f" | format(row['raw_prediction']) }}</td>
+                <td class="text-center">
+                  <span class="badge text-bg-primary fs-6 px-2 py-1">{{ "%.1f" | format(row['predicted_math_score']) }}</span>
+                </td>
               </tr>
               {% endfor %}
             </tbody>
