@@ -35,6 +35,15 @@ def test_database_round_trip(tmp_path: Path) -> None:
     assert len(rows) == 1
     assert rows[0]["gender"] == "female"
 
+    insert_prediction(
+        db_path=db_path,
+        features=VALID_JSON,
+        raw_prediction=66.0,
+        predicted_math_score=66.0,
+    )
+    ordered = list_predictions(db_path=db_path, limit=10)
+    assert [row["id"] for row in ordered] == [1, 2]
+
     fetched = get_prediction_by_id(db_path=db_path, prediction_id=1)
     assert fetched is not None
     assert fetched["reading_score"] == 72.0

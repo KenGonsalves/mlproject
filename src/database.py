@@ -106,7 +106,7 @@ def insert_prediction(
 
 
 def list_predictions(db_path: str = DEFAULT_DB_PATH, limit: int = 20) -> List[Dict[str, Any]]:
-    """Return the most recent predictions from SQLite, newest first."""
+    """Return stored predictions from SQLite in ascending ID order."""
     try:
         init_db(db_path)
         with closing(_connect(db_path)) as conn:
@@ -116,7 +116,7 @@ def list_predictions(db_path: str = DEFAULT_DB_PATH, limit: int = 20) -> List[Di
                        lunch, test_preparation_course, reading_score, writing_score,
                        raw_prediction, predicted_math_score
                 FROM predictions
-                ORDER BY id DESC
+                ORDER BY id ASC
                 LIMIT ?
                 """,
                 (limit,),
