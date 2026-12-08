@@ -121,6 +121,35 @@
 
           <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Predict Math Score</button>
         </form>
+
+        {% if recent_predictions %}
+        <hr class="my-4" />
+        <h2 class="h6 fw-bold text-muted mb-3">Recent Predictions</h2>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Gender</th>
+                <th>Reading</th>
+                <th>Writing</th>
+                <th>Predicted Math</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in recent_predictions %}
+              <tr>
+                <td>{{ item['id'] }}</td>
+                <td>{{ item['gender'] }}</td>
+                <td>{{ item['reading_score'] }}</td>
+                <td>{{ item['writing_score'] }}</td>
+                <td><strong>{{ "%.1f" | format(item['predicted_math_score']) }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>

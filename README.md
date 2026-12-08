@@ -21,6 +21,7 @@ mlproject/
 │   └── data/
 │       └── stud.csv
 ├── src/
+│   ├── database.py
 │   ├── exception.py
 │   ├── logger.py
 │   ├── utils.py
@@ -37,6 +38,7 @@ mlproject/
 │   └── index.html
 └── tests/
     ├── conftest.py
+    ├── test_api_db.py
     ├── test_app.py
     ├── test_data_ingestion.py
     ├── test_data_transformation.py
@@ -93,6 +95,15 @@ Open [http://127.0.0.1:5000/](http://127.0.0.1:5000/) (or `/predictdata` directl
 | `test_preparation_course` | `<select>` | `completed`, `none` |
 | `reading_score` | `<input type="number">` | Finite number in `[0, 100]` |
 | `writing_score` | `<input type="number">` | Finite number in `[0, 100]` |
+
+### JSON API & SQLite Persistence
+
+Predictions from both `/predictdata` and `/api/predict` are stored in SQLite (`artifacts/predictions.db` by default, override via `DATABASE_PATH`).
+
+- `GET /api/health` — returns `{"status": "ok"}`
+- `POST /api/predict` — scores a JSON payload with the 7 input fields, saves the record, and returns HTTP `201` JSON
+- `GET /api/predictions?limit=20` — lists recent stored predictions (`1 <= limit <= 100`)
+- `GET /api/predictions/<id>` — fetches one stored prediction by ID (`404` if missing)
 
 ## Predict from Python
 

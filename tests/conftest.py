@@ -53,10 +53,11 @@ def built_artifacts(tmp_path_factory: pytest.TempPathFactory) -> Dict[str, Any]:
 
 
 @pytest.fixture()
-def client(built_artifacts: Dict[str, Any]):
-    """Provide a Flask test client wired to isolated session artifacts."""
+def client(built_artifacts: Dict[str, Any], tmp_path: Path):
+    """Provide a Flask test client wired to isolated session artifacts and temp SQLite DB."""
     flask_app.config["TESTING"] = True
     flask_app.config["MODEL_PATH"] = built_artifacts["model_path"]
     flask_app.config["PREPROCESSOR_PATH"] = built_artifacts["preprocessor_path"]
+    flask_app.config["DATABASE_PATH"] = str(tmp_path / "predictions.db")
     with flask_app.test_client() as test_client:
         yield test_client
