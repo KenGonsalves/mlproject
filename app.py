@@ -179,6 +179,17 @@ def predict_datapoint():
         )
 
 
+@app.route("/predictions", methods=["GET"])
+def predictions_page():
+    """Render an HTML table of stored predictions from the SQLite database."""
+    limit = 100
+    return render_template(
+        "predictions.html",
+        predictions=_safe_recent_predictions(limit=limit),
+        limit=limit,
+    )
+
+
 @app.route("/api/health", methods=["GET"])
 def api_health():
     """Health check endpoint returning JSON status."""

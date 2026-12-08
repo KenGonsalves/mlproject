@@ -41,6 +41,17 @@ def test_database_round_trip(tmp_path: Path) -> None:
     assert get_prediction_by_id(db_path=db_path, prediction_id=999) is None
 
 
+def test_predictions_html_page_displays_saved_rows(client) -> None:
+    empty_resp = client.get("/predictions")
+    assert empty_resp.status_code == 200
+    assert b"No predictions saved yet." in empty_resp.data
+
+    client.post("/api/predict", json=VALID_JSON)
+    filled_resp = client.get("/predictions")
+    assert filled_resp.status_code == 200
+    assert b"bachelor&#39;s degree" in filled_resp.data or b"bachelor's degree" in filled_resp.data
+
+
 def test_api_health(client) -> None:
     resp = client.get("/api/health")
     assert resp.status_code == 200
