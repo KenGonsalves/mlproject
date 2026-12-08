@@ -10,6 +10,19 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
+    <style>
+      .db-table {
+        --bs-border-color: #495057;
+      }
+      .db-table th,
+      .db-table td {
+        border: 1.5px solid #495057 !important;
+        padding: 0.65rem 0.85rem;
+      }
+      .db-table thead th {
+        border-color: #343a40 !important;
+      }
+    </style>
   </head>
   <body class="bg-light">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
@@ -21,7 +34,7 @@
         </div>
       </div>
     </nav>
-    <main class="container pb-5">
+    <main class="{% block main_class %}container{% endblock %} pb-5">
       {% block content %}{% endblock %}
     </main>
   </body>

@@ -2,9 +2,11 @@
 
 {% block title %}Saved Predictions | Student Exam Performance Indicator{% endblock %}
 
+{% block main_class %}container-fluid px-4 px-xl-5{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-lg-11">
+  <div class="col-12">
     <div class="card shadow-sm border-0">
       <div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -21,8 +23,8 @@
         </div>
 
         {% if predictions %}
-        <div class="table-responsive rounded border">
-          <table class="table table-bordered table-striped table-hover align-middle mb-0 text-nowrap">
+        <div class="table-responsive rounded border border-2 border-dark">
+          <table class="table table-bordered table-striped table-hover align-middle mb-0 w-100 db-table">
             <thead class="table-dark">
               <tr>
                 <th class="text-center">ID</th>
