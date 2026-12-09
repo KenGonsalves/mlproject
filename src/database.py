@@ -3,7 +3,11 @@ import sqlite3
 import sys
 from contextlib import closing
 from datetime import datetime, timezone
+from io import BytesIO
 from typing import Any, Dict, List, Optional
+
+import openpyxl
+from openpyxl.styles import Font, PatternFill
 
 from src.exception import CustomException
 from src.logger import logging
@@ -144,5 +148,61 @@ def get_prediction_by_id(
                 (prediction_id,),
             ).fetchone()
         return dict(row) if row is not None else None
+    except Exception as exc:
+        raise CustomException(exc, sys) from exc
+
+
+def build_predictions_excel_bytes(db_path: str = DEFAULT_DB_PATH, limit: int = 1000) -> bytes:
+    """Export stored predictions as a formatted Excel (.xlsx) workbook in memory."""
+    try:
+        rows = list_predictions(db_path=db_path, limit=limit)
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Predictions"
+
+        headers = [
+            "ID",
+            "Created At (UTC)",
+            "Gender",
+            "Race/Ethnicity",
+            "Parental Education",
+            "Lunch",
+            "Test Prep",
+            "Reading Score",
+            "Writing Score",
+            "Raw Prediction",
+            "Predicted Math Score",
+        ]
+        keys = [
+            "id",
+            "created_at",
+            "gender",
+            "race_ethnicity",
+            "parental_level_of_education",
+            "lunch",
+            "test_preparation_course",
+            "reading_score",
+            "writing_score",
+            "raw_prediction",
+            "predicted_math_score",
+        ]
+
+        header_font = Font(bold=True, color="FFFFFF")
+        header_fill = PatternFill(start_color="212529", end_color="212529", fill_type="solid")
+        ws.append(headers)
+        for cell in ws[1]:
+            cell.font = header_font
+            cell.fill = header_fill
+
+        for row in rows:
+            ws.append([row[k] for k in keys])
+
+        for col in ws.columns:
+            max_len = max(len(str(cell.value or "")) for cell in col)
+            ws.column_dimensions[col[0].column_letter].width = max(max_len + 4, 12)
+
+        buf = BytesIO()
+        wb.save(buf)
+        return buf.getvalue()
     except Exception as exc:
         raise CustomException(exc, sys) from exc

@@ -1,7 +1,9 @@
+from io import BytesIO
 from pathlib import Path
 from typing import Any, Dict
 
 import numpy as np
+import openpyxl
 import pytest
 
 from src.database import get_prediction_by_id, init_db, insert_prediction, list_predictions
@@ -150,3 +152,19 @@ def test_api_predict_clips_extreme_stubbed_score(
     data = resp.get_json()
     assert data["raw_prediction"] == pytest.approx(104.7)
     assert data["predicted_math_score"] == 100.0
+
+
+def test_api_export_predictions_excel(client) -> None:
+    client.post("/api/predict", json=VALID_JSON)
+    resp = client.get("/api/predictions/export")
+    assert resp.status_code == 200
+    assert (
+        resp.mimetype == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    wb = openpyxl.load_workbook(BytesIO(resp.data))
+    ws = wb["Predictions"]
+    rows = list(ws.iter_rows(values_only=True))
+    assert len(rows) == 2
+    assert rows[0][0] == "ID"
+    assert rows[1][0] == 1
+    assert rows[1][2] == "female"

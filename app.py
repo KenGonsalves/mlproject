@@ -1,11 +1,18 @@
 import math
 import os
 import sys
+from io import BytesIO
 from typing import Any, Dict, Mapping, Tuple
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_file
 
-from src.database import DEFAULT_DB_PATH, get_prediction_by_id, insert_prediction, list_predictions
+from src.database import (
+    DEFAULT_DB_PATH,
+    build_predictions_excel_bytes,
+    get_prediction_by_id,
+    insert_prediction,
+    list_predictions,
+)
 from src.exception import CustomException
 from src.logger import logging
 from src.pipeline.predict_pipeline import CustomData, PredictPipeline
@@ -234,6 +241,23 @@ def api_list_predictions():
         custom_exc = CustomException(exc, sys)
         logging.error("Failed to fetch predictions: %s", custom_exc)
         return jsonify({"error": "Unable to fetch predictions right now."}), 500
+
+
+@app.route("/api/predictions/export", methods=["GET"])
+def api_export_predictions_excel():
+    """Download stored predictions as an Excel (.xlsx) spreadsheet."""
+    try:
+        xlsx_bytes = build_predictions_excel_bytes(db_path=_get_db_path())
+        return send_file(
+            BytesIO(xlsx_bytes),
+            mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            as_attachment=True,
+            download_name="predictions.xlsx",
+        )
+    except Exception as exc:
+        custom_exc = CustomException(exc, sys)
+        logging.error("Failed to export predictions Excel: %s", custom_exc)
+        return jsonify({"error": "Unable to export predictions right now."}), 500
 
 
 @app.route("/api/predictions/<int:prediction_id>", methods=["GET"])
